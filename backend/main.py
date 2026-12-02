@@ -13,9 +13,11 @@ from dateutil import parser as dateparser
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+import nltk
+from nltk.sentiment.vader import SentimentIntensityAnalyzer as NltkSentimentIntensityAnalyzer
 from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
-from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer as BundledSentimentIntensityAnalyzer
 
 ROOT=Path(__file__).resolve().parent.parent; DB=ROOT/'data.db'; GDELT='https://api.gdeltproject.org/api/v2/doc/doc'; RSS='https://news.google.com/rss/search'; YOUTUBE='https://www.youtube.com/results'; WIKIPEDIA_SEARCH='https://en.wikipedia.org/w/api.php'; WIKIPEDIA_SUMMARY='https://en.wikipedia.org/api/rest_v1/page/summary/'; HN_SEARCH='https://hn.algolia.com/api/v1/search'
 STOP=set('a an the and or of to in on for with at by from as is are was were be been it its this that these those after before over under into about amid says say said new has have had will would not no but if than then up out vs via how why what who when where more most their his her they you we our your can could may might also one two latest live news report reports'.split())
@@ -25,7 +27,7 @@ BIG_BOSS_SHOW_CUES={'actress','actor','audition','captain','colors','contestant'
 INDIAN_CONTEXT_KEYWORDS={'act','bill','election','india','indian','ministry','parliament','reality','show','television','tv'}
 TECH_TOPIC_PHRASES={'ai','artificial intelligence','blockchain','cloud computing','computer science','cybersecurity','data science','deep learning','developer','machine learning','open source','programming','python','software','software engineering','technology'}
 FOREIGN_NEWS_DOMAINS={'aljazeera.com','bbc.co.uk','bbc.com','cnn.com','reuters.com','theguardian.com'}
-analyzer=SentimentIntensityAnalyzer(); logger=logging.getLogger(__name__); app=FastAPI(title='Narrative Gap')
+logger=logging.getLogger(__name__); analyzer=BundledSentimentIntensityAnalyzer(); app=FastAPI(title='Narrative Gap')
 fetch_executor=ThreadPoolExecutor(max_workers=6,thread_name_prefix='narrative-fetch')
 db_init_lock=Lock(); initialized_databases=set()
 
@@ -56,7 +58,14 @@ def conn():
  return c
 @app.on_event('startup')
 def initialize_database():
+ global analyzer
  c=conn();c.close()
+ try:nltk.data.find('sentiment/vader_lexicon.zip')
+ except LookupError:
+  if not nltk.download('vader_lexicon',quiet=True):
+   logger.warning('NLTK VADER lexicon unavailable; continuing with the bundled VADER lexicon')
+   return
+ analyzer=NltkSentimentIntensityAnalyzer()
 def clean_url(x):
  p=urlparse(x or ''); q=[(k,v) for k,v in parse_qsl(p.query,keep_blank_values=True) if not(k.lower().startswith('utm_') or k.lower() in {'gclid','fbclid','ocid','cmpid'})];return urlunparse((p.scheme.lower(),p.netloc.lower(),p.path.rstrip('/'),'',urlencode(q),''))
 def domain(x,f=''):
