@@ -367,6 +367,8 @@ def fetch_indexed_public_opinion(topic,start='',end=''):
  def search(source,site):
   try:
    response=requests.get('https://html.duckduckgo.com/html/',params={'q':f'{phrase} site:{site}{date_filter}'},headers={'User-Agent':'Mozilla/5.0 (compatible; NarrativeGap/1.0)'},timeout=4.0)
+   if getattr(response,'status_code',200)!=200 or re.search(r'unfortunately, bots use DuckDuckGo too|anomaly-modal',response.text,re.I):
+    raise requests.HTTPError('DuckDuckGo returned an anti-bot challenge or unexpected status.')
    response.raise_for_status()
    return source,site,response.text,None
   except requests.RequestException as exc:
@@ -530,6 +532,7 @@ def cached_fetch(topic,domains,start,end):
    run_id=run['id']
    video_count=c.execute('SELECT count(*) FROM videos WHERE run_id=?',(run_id,)).fetchone()[0]
    discussion_count=c.execute('SELECT count(*) FROM discussions WHERE run_id=?',(run_id,)).fetchone()[0]
+   if discussion_count==0:return None
    return {'run_id':run_id,'returned':run['count'],'kept':run['count'],'new':0,'source':run['source'],'videos':video_count,'video_error':None,'discussions':discussion_count,'discussion_error':None,'cached':True}
   return None
  finally:c.close()

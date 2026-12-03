@@ -236,6 +236,19 @@ class ContextAndDiscussionTests(unittest.TestCase):
         self.assertIn('site:instagram.com',get.call_args_list[0].kwargs['params']['q'])
         self.assertIn('120 comments',items[0]['snippet'])
 
+    def test_indexed_opinion_search_reports_duckduckgo_challenge(self):
+        response = SimpleNamespace(
+            status_code=202,
+            text='Unfortunately, bots use DuckDuckGo too.',
+            raise_for_status=Mock(),
+        )
+
+        with patch.object(main.requests, 'get', return_value=response):
+            items, error = main.fetch_indexed_public_opinion('delimitation bill')
+
+        self.assertEqual(items, [])
+        self.assertEqual(error, 'Indexed public-opinion search unavailable.')
+
     def test_short_query_context_explains_which_entity_was_selected(self):
         ranked = [
             {'title': 'Bigg Boss 20', 'snippet': 'Indian reality television season', 'score': 15},

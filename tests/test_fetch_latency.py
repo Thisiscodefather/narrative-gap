@@ -8,6 +8,15 @@ from backend import main
 
 
 class FetchLatencyTests(unittest.TestCase):
+    def test_recent_matching_run_without_discussions_is_not_reused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(main, 'DB', Path(directory) / 'test.db'):
+                main.store([], 'delimitation bill', [], '', '', 'test')
+
+                result = main.cached_fetch('delimitation bill', [], '', '')
+
+        self.assertIsNone(result)
+
     def test_recent_matching_run_returns_cached_media_without_network_calls(self):
         article = (
             'https://indianexpress.com/article/delimitation',
