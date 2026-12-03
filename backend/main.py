@@ -11,7 +11,7 @@ import requests
 from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import StreamingResponse, JSONResponse
+from fastapi.responses import StreamingResponse, JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 import nltk
 from nltk.sentiment.vader import SentimentIntensityAnalyzer as NltkSentimentIntensityAnalyzer
@@ -767,4 +767,8 @@ def sentiment(topic:str='',run_id:int|None=None):
 @app.delete('/api/articles')
 def clear():
  c=conn();c.execute('DELETE FROM articles');c.execute('DELETE FROM videos');c.execute('DELETE FROM discussions');c.execute('DELETE FROM runs');c.commit();return {'ok':True}
+@app.get('/favicon.ico')
+def favicon():
+ return FileResponse(ROOT/'frontend'/'assets'/'favicon.jpg',media_type='image/jpeg')
+
 app.mount('/',StaticFiles(directory=ROOT/'frontend',html=True),name='ui')
