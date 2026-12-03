@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Narrative Gap</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bowlby+One+SC&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:wght@700;800;900&family=Bowlby+One+SC&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js"></script>
 <script>try{if(localStorage.getItem('narrative-gap-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(error){console.warn('Could not read the saved appearance preference.',error)}</script>
 <style>
@@ -385,10 +385,101 @@ a:hover{color:var(--red)}
 .editorial-hero.has-about-image .hero-copy{min-width:0}
 :root[data-theme=dark] .editorial-hero.has-about-image .about-editorial{mix-blend-mode:normal;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
 @media(max-width:700px){.editorial-hero.has-about-image{grid-template-columns:1fr;gap:14px}.editorial-hero.has-about-image .about-editorial{justify-self:center}}
+:root{--poster-paper:#F7F5F0;--poster-ink:#111111;--poster-red:#E11D24}
+:root[data-theme=dark]{--poster-paper:#151312;--poster-ink:#F7F5F0;--poster-red:#FF4B52}
+.site-header{position:relative;background:var(--poster-paper);border-bottom:1px solid var(--poster-ink);box-shadow:none}
+.header-inner{max-width:1440px;padding:18px 26px 0}
+.poster-lockup{position:relative;isolation:isolate;max-width:1320px;margin:0 auto;padding:24px clamp(18px,4vw,56px) 22px;overflow:hidden;border:1px solid var(--poster-ink);background-color:var(--poster-paper);background-image:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--poster-ink) 8%,transparent) .55px,transparent .9px);background-size:5px 5px;color:var(--poster-ink)}
+.poster-corner{position:absolute;top:0;width:58px;height:58px;background-color:var(--poster-red);background-image:radial-gradient(circle at 50% 50%,#FFFFFF 0 4px,transparent 4.5px),radial-gradient(circle at 50% 78%,#FFFFFF 0 4px,transparent 4.5px);z-index:1}
+.poster-corner::before,.poster-corner::after{position:absolute;content:"";border:1px solid var(--poster-ink);pointer-events:none}
+.poster-corner::before{inset:-7px}
+.poster-corner::after{inset:-13px}
+.poster-corner-left{left:0}
+.poster-corner-right{right:0}
+.poster-meta{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;align-items:center;gap:12px;color:var(--poster-red);font:800 clamp(9px,1vw,12px) 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.poster-meta-rail{position:relative;height:1px;background:var(--poster-red)}
+.poster-meta-rail::before,.poster-meta-rail::after{position:absolute;top:50%;width:5px;height:5px;transform:translateY(-50%);border-radius:50%;background:var(--poster-red);content:""}
+.poster-meta-rail::before{left:0}
+.poster-meta-rail::after{right:0}
+.poster-meta-year{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.poster-meta-top{position:relative;z-index:2;margin-inline:clamp(58px,7vw,96px)}
+.poster-theme-toggle{padding:5px 7px;border:1px solid var(--poster-ink);border-radius:0;background:transparent;color:var(--poster-ink);font:700 9px 'JetBrains Mono',monospace;letter-spacing:.04em}
+.poster-stage{position:relative;display:grid;grid-template-columns:1fr .48fr 2.2fr;grid-template-rows:1fr 1fr;align-items:center;min-height:clamp(250px,31vw,410px);margin:14px auto 8px;max-width:1080px}
+.poster-type{z-index:1;color:var(--poster-red);font:900 clamp(72px,12.8vw,178px)/.76 'Barlow Condensed',Impact,sans-serif;letter-spacing:-.055em;white-space:nowrap}
+.poster-type-left-top{grid-column:1;grid-row:1;justify-self:end;padding-right:.08em}
+.poster-type-left-bottom{grid-column:1;grid-row:2;justify-self:end;padding-right:.08em}
+.poster-type-r{grid-column:2;grid-row:1 / span 2;align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:clamp(170px,31vw,365px);line-height:.7}
+.poster-type-right-top{grid-column:3;grid-row:1;justify-self:start;font-size:clamp(66px,11.8vw,164px)}
+.poster-type-right-bottom{grid-column:3;grid-row:2;justify-self:start}
+.poster-character{position:absolute;z-index:3;left:47%;bottom:-1%;width:clamp(150px,24vw,300px);height:112%;overflow:visible;transform:rotate(-5deg);filter:drop-shadow(2px 2px 0 var(--poster-paper))}
+.poster-meta-bottom{grid-template-columns:auto minmax(12px,1fr) auto minmax(12px,1fr) auto;margin-top:8px}
+.poster-stamp{display:grid;place-items:center;width:45px;height:45px;border:2px solid var(--poster-red);border-radius:13px;color:var(--poster-red);font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-align:center;transform:rotate(-7deg)}
+#nav{margin-top:16px;border-top:1px solid color-mix(in srgb,var(--poster-ink) 25%,transparent);padding-top:10px}
+#nav [role=tab]{border-radius:0}
+@media(max-width:720px){
+ .header-inner{padding:10px 10px 0}
+ .poster-lockup{padding:18px 14px 16px}
+ .poster-corner{width:38px;height:38px;background-size:100% 100%}
+ .poster-corner::before{inset:-5px}.poster-corner::after{inset:-9px}
+ .poster-meta{grid-template-columns:auto minmax(12px,1fr) auto;gap:7px;letter-spacing:.04em;font-size:8px}
+ .poster-meta-top{grid-template-columns:minmax(0,1fr) auto;margin-inline:0;padding-inline:40px}
+ .poster-meta-top>.poster-meta-rail{grid-column:1/-1;grid-row:2}
+ .poster-meta-year{gap:4px}
+ .poster-theme-toggle{padding:4px}
+ .poster-theme-toggle span:last-child{display:none}
+ .poster-stage{grid-template-columns:1fr .3fr 1.65fr;min-height:clamp(192px,55vw,290px);margin:12px auto 4px}
+ .poster-type{font-size:clamp(55px,15vw,108px);letter-spacing:-.06em}
+ .poster-type-r{font-size:clamp(145px,42vw,245px)}
+ .poster-type-right-top{font-size:clamp(47px,12.6vw,92px)}
+ .poster-character{left:43%;width:clamp(115px,35vw,190px);height:105%}
+ .poster-meta-bottom{grid-template-columns:auto minmax(6px,1fr) auto minmax(6px,1fr) auto}
+ .poster-stamp{width:34px;height:34px;border-radius:10px;font-size:10px}
+ #nav{margin-top:12px;gap:2px}
+}
+@media(max-width:420px){
+ .poster-lockup{padding-inline:10px}
+ .poster-meta{font-size:7px;letter-spacing:.015em}
+ .poster-meta-top{padding-inline:36px}
+ .poster-stage{grid-template-columns:1fr .22fr 1.45fr;min-height:190px}
+ .poster-type{font-size:clamp(48px,14vw,68px)}
+ .poster-type-r{font-size:clamp(122px,37vw,168px)}
+ .poster-type-right-top{font-size:clamp(42px,11vw,56px)}
+ .poster-character{left:41%;width:120px;height:100%}
+}
 </style>
 </head>
 <body>
-<header class="site-header"><div class="header-inner"><div class="brand-row"><div class="brand-group"><div class="brand">NARRATIVE<b>·</b>GAP</div><span class="author-credit">Built by <strong>Kunwar Aditya Panwar</strong></span></div><div class="header-actions"><button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false"></button></div></div><nav id="nav" role="tablist" aria-label="Primary navigation"></nav></div></header>
+<header class="site-header"><div class="header-inner">
+<section class=poster-lockup aria-label="Narrative Gap editorial identity">
+<span class="poster-corner poster-corner-left" aria-hidden=true></span><span class="poster-corner poster-corner-right" aria-hidden=true></span>
+<div class="poster-meta poster-meta-top"><span>Kunwar Aditya Panwar</span><span class=poster-meta-rail aria-hidden=true></span><span class=poster-meta-year><span>2026</span><button class=poster-theme-toggle id=themeToggle type=button aria-pressed=false></button></span></div>
+<div class=poster-stage role=img aria-label="Narrative Gap, editorial media intelligence">
+<span class="poster-type poster-type-left-top">NA</span><span class="poster-type poster-type-left-bottom">GA</span><span class="poster-type poster-type-r">R</span><span class="poster-type poster-type-right-top">RATIVE</span><span class="poster-type poster-type-right-bottom">P</span>
+<svg class=poster-character viewBox="0 0 360 420" aria-hidden=true focusable=false>
+<g stroke="var(--poster-ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M135 191c-28-10-47 8-63 39l-23 42 23 19 51-53" fill="var(--poster-paper)"/>
+<path d="M69 256 35 239l-18 17 42 31 18-12" fill="var(--poster-paper)"/>
+<path d="M215 179c27-18 45-18 62-44l18-38 24 11-13 57c-8 31-31 50-67 67" fill="var(--poster-paper)"/>
+<path d="m287 101 7-25 7 19 8-30 4 31 13-21-4 30 17-11-12 25-22 8-25-10z" fill="var(--poster-paper)"/>
+<path d="M20 281 90 261l38 16-9 82-91 16z" fill="var(--poster-paper)"/>
+<path d="m90 261 9 77 29 21-9-82z" fill="var(--poster-paper)"/>
+<path d="m39 297 43-12m-39 24 43-12m-38 24 30-9m29 16-18-14" fill="none" stroke-width="3"/>
+<path d="M130 174 111 206l26 22-10 118 130 2 4-126-36-46z" fill="var(--poster-ink)"/>
+<path d="m145 177 31 37 31-39-21-17h-28z" fill="var(--poster-paper)"/>
+<path d="m176 214-8 19 12 95m-12-95 30-16" fill="none" stroke-width="4"/>
+<path d="m189 223 4 10m-3 15 4 10m-3 15 4 10m-3 15 4 10" fill="none" stroke="var(--poster-paper)" stroke-width="3"/>
+<path d="M153 138h53v48c-14 17-40 16-53 0z" fill="var(--poster-paper)"/>
+<path d="M137 76c8-28 76-38 94 7l-6 52c-8 32-27 49-53 44-27-5-42-31-43-61z" fill="var(--poster-paper)"/>
+<path d="M132 100c-1-36 19-58 51-61 26-3 47 8 55 31l-25-8-16 14-36 6-16 19-4 49-9-6z" fill="var(--poster-ink)"/>
+<path d="m141 104 29-8 3 22-28 7zm38-10 30-6 2 22-29 7z" fill="none"/>
+<path d="m173 106 7-2m-5 25-5 11 15 3m-12 12c9 5 17 5 25 0" fill="none" stroke-width="3"/>
+<path d="m143 91 32-7m34-7 18 2" fill="none" stroke-width="4"/>
+</g>
+</svg>
+</div>
+<div class="poster-meta poster-meta-bottom"><span>Media Intelligence</span><span class=poster-meta-rail aria-hidden=true></span><span class=poster-stamp>K<br> A<br> P</span><span class=poster-meta-rail aria-hidden=true></span><span>Same Story · Different Telling</span></div>
+</section>
+<nav id=nav role=tablist aria-label="Primary navigation"></nav></div></header>
 <main><div id="searchControls" class="bar search-controls"><label>Topic<input id="q" placeholder="e.g. delimitation bill"></label><label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label><div class="date-presets" aria-label="Quick timeframe"><button class="date-preset" type="button" data-preset="24h" aria-pressed="false">24h</button><button class="date-preset" type="button" data-preset="7d" aria-pressed="false">7d</button><button class="date-preset" type="button" data-preset="1wk" aria-pressed="false">1wk</button><button class="date-preset" type="button" data-preset="30d" aria-pressed="false">30d</button><button class="date-preset" type="button" data-preset="all" aria-pressed="false">All</button></div><div class="outlet-picker" id="outletPicker"><span class="field-label">Outlets</span><input id="doms" type="hidden" value=""><div class="outlet-picker-control"><div class="selected-outlets" id="selectedOutlets"><span class="outlet-empty">No outlets selected</span></div><button class="outlet-toggle" id="outletToggle" type="button" aria-expanded="false" aria-controls="outletMenu"><span id="outletSummary">Choose outlets</span>⌄</button></div><div class="outlet-menu" id="outletMenu" hidden><div class="outlet-actions"><button class="outlet-action" id="selectIndian" type="button">Select All Indian</button><button class="outlet-action" id="selectGlobal" type="button">Select Global</button><button id="clearOutlets" class="outlet-action" type="button">Clear</button></div><div class="outlet-quick" id="outletQuickChips" aria-label="Quick-toggle outlets"></div><div class="outlet-options" id="outletOptions"></div><div class="custom-domain-row"><input id="customDomain" type="text" placeholder="news.example.com" aria-label="Custom outlet domain"><button id="addCustomDomain" class="outlet-action" type="button">+ Add custom domain</button></div><div id="customFeedback" class="custom-feedback" aria-live="polite"></div></div></div><button class="go" id="go">Retrieve Articles →</button></div><div class=quick-topics aria-label="Quick search topics">Quick search:<button class=quick-topic type=button data-quick-topic="India Economy">India Economy</button><button class=quick-topic type=button data-quick-topic="AI Regulation">AI Regulation</button><button class=quick-topic type=button data-quick-topic="Cricket">Cricket</button><button class=quick-topic type=button data-quick-topic="Supreme Court">Supreme Court</button><button class=quick-topic type=button data-quick-topic="Climate Policy">Climate Policy</button></div><div id="status" class="status"><span class="badge">Ready for a live search</span></div><section id="view"></section></main>
 <script>
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),pages=[['overview','Overview'],['explorer','Coverage Explorer'],['comparison','Media Comparison'],['headlines','Headline Analysis'],['topics','Topic Discovery'],['sentiment','Sentiment & Tone'],['database','Article Database']];let page='overview',run=null,activeTopic='',databaseScope='all',prefetchedContextRequest=null,articlePage=1;nav.innerHTML=pages.map(p=>`<a data-p=${p[0]}>${p[1]}</a>`).join('');nav.onclick=e=>{let a=e.target.closest('a');if(a){page=a.dataset.p;render()}};let p=()=>new URLSearchParams({topic:activeTopic,start:from.value,end:to.value,...(run?{run_id:run}:{})});let L={paper_bgcolor:'transparent',plot_bgcolor:'transparent',font:{color:'#a1a1aa'},margin:{l:42,r:10,t:8,b:40},xaxis:{gridcolor:'#ffffff14'},yaxis:{gridcolor:'#ffffff14'},legend:{orientation:'h'}};async function A(u){let r=await fetch(u),j=await r.json();if(!r.ok)throw Error(j.detail);return j}function P(id,d,l={}){Plotly.newPlot(id,d,{...L,...l},{displayModeBar:false,responsive:true})}function H(t,s){return `<h1>${t}</h1><p class=sub>${s}</p>`}function I(a){return `<div class=insight><h2>✦ What this means</h2><ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul></div>`}function tone(x){return x==='Positive'?'pos':x==='Negative'?'neg':'neu'}function T(a,paginated=false){const pageSize=25,pageCount=Math.max(1,Math.ceil(a.length/pageSize)),current=paginated?Math.min(articlePage,pageCount):1,items=paginated?a.slice((current-1)*pageSize,current*pageSize):a;return `<div class=wrap><table><tr><th>Outlet</th><th>Headline</th><th>Tone</th><th>Date</th></tr>${items.map(x=>`<tr><td class=m>${E(x.domain)}</td><td><a href="${E(x.url||'#')}" target=_blank>${E(x.title)}</a></td><td>${x.tone?`<span class="pill ${tone(x.tone)}">${x.tone}</span>`:'—'}</td><td class=m>${(x.seen||'').slice(0,10)}</td></tr>`).join('')}</table></div>${paginated?`<div class=table-pagination><button type=button data-article-page="${current-1}" ${current<=1?'disabled':''}>Previous</button><span>Page ${current} of ${pageCount}</span><button type=button data-article-page="${current+1}" ${current>=pageCount?'disabled':''}>Next</button></div>`:''}`}function DT(a,paginated=false){const pageSize=25,pageCount=Math.max(1,Math.ceil(a.length/pageSize)),current=paginated?Math.min(articlePage,pageCount):1,items=paginated?a.slice((current-1)*pageSize,current*pageSize):a;return `<div class=wrap><table><tr><th>Topic</th><th>Outlet</th><th>Headline</th><th>Date</th></tr>${items.map(x=>`<tr><td class=m>${E(x.topic)}</td><td class=m>${E(x.domain)}</td><td><a href="${E(x.url||'#')}" target=_blank>${E(x.title)}</a></td><td class=m>${(x.seen||'').slice(0,10)}</td></tr>`).join('')}</table></div>${paginated?`<div class=table-pagination><button type=button data-article-page="${current-1}" ${current<=1?'disabled':''}>Previous</button><span>Page ${current} of ${pageCount}</span><button type=button data-article-page="${current+1}" ${current>=pageCount?'disabled':''}>Next</button></div>`:''}`}
