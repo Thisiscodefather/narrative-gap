@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from threading import Lock
-from urllib.parse import urlparse, urlunparse, parse_qsl, urlencode, quote
+from urllib.parse import urlparse, urlunparse, parse_qsl, parse_qs, urlencode, quote
 import requests
 from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
@@ -43,7 +43,9 @@ def conn():
   with db_init_lock:
    if database_key not in initialized_databases:
     c.execute('PRAGMA journal_mode=WAL')
-    c.executescript('CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY AUTOINCREMENT,topic TEXT NOT NULL,domains TEXT,start TEXT,end TEXT,fetched TEXT NOT NULL,source TEXT,count INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS articles(url TEXT PRIMARY KEY,title TEXT,domain TEXT,seen TEXT,language TEXT,country TEXT,topic TEXT,fetched TEXT,run_id INTEGER); CREATE TABLE IF NOT EXISTS videos(id INTEGER PRIMARY KEY AUTOINCREMENT,video_id TEXT NOT NULL,url TEXT NOT NULL,title TEXT NOT NULL,channel TEXT NOT NULL,published TEXT,topic TEXT NOT NULL,fetched TEXT NOT NULL,run_id INTEGER NOT NULL,UNIQUE(run_id,video_id)); CREATE INDEX IF NOT EXISTS videos_topic_run ON videos(topic,run_id); CREATE TABLE IF NOT EXISTS topic_context(topic TEXT PRIMARY KEY,title TEXT NOT NULL,description TEXT,extract TEXT NOT NULL,thumbnail TEXT,source_url TEXT NOT NULL,fetched TEXT NOT NULL); CREATE TABLE IF NOT EXISTS discussions(id INTEGER PRIMARY KEY AUTOINCREMENT,source TEXT NOT NULL,url TEXT NOT NULL,title TEXT NOT NULL,subreddit TEXT,author TEXT,points INTEGER,snippet TEXT,published TEXT,topic TEXT NOT NULL,fetched TEXT NOT NULL,run_id INTEGER NOT NULL,compound REAL NOT NULL,tone TEXT NOT NULL,UNIQUE(run_id,source,url)); CREATE INDEX IF NOT EXISTS discussions_topic_run ON discussions(topic,run_id);')
+    c.executescript('CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY AUTOINCREMENT,topic TEXT NOT NULL,domains TEXT,start TEXT,end TEXT,fetched TEXT NOT NULL,source TEXT,count INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS articles(url TEXT PRIMARY KEY,title TEXT,domain TEXT,seen TEXT,language TEXT,country TEXT,topic TEXT,fetched TEXT,run_id INTEGER); CREATE TABLE IF NOT EXISTS videos(id INTEGER PRIMARY KEY AUTOINCREMENT,video_id TEXT NOT NULL,url TEXT NOT NULL,title TEXT NOT NULL,channel TEXT NOT NULL,published TEXT,topic TEXT NOT NULL,fetched TEXT NOT NULL,run_id INTEGER NOT NULL,UNIQUE(run_id,video_id)); CREATE INDEX IF NOT EXISTS videos_topic_run ON videos(topic,run_id); CREATE TABLE IF NOT EXISTS topic_context(topic TEXT PRIMARY KEY,title TEXT NOT NULL,description TEXT,extract TEXT NOT NULL,thumbnail TEXT,source_url TEXT NOT NULL,fetched TEXT NOT NULL); CREATE TABLE IF NOT EXISTS discussions(id INTEGER PRIMARY KEY AUTOINCREMENT,source TEXT NOT NULL,url TEXT NOT NULL,title TEXT NOT NULL,subreddit TEXT,author TEXT,points INTEGER,snippet TEXT,published TEXT,topic TEXT NOT NULL,fetched TEXT NOT NULL,run_id INTEGER NOT NULL,compound REAL NOT NULL,tone TEXT NOT NULL,engagement TEXT,UNIQUE(run_id,source,url)); CREATE INDEX IF NOT EXISTS discussions_topic_run ON discussions(topic,run_id);')
+    discussion_cols={r[1] for r in c.execute('PRAGMA table_info(discussions)')}
+    if 'engagement' not in discussion_cols:c.execute('ALTER TABLE discussions ADD COLUMN engagement TEXT')
     cols={r[1] for r in c.execute('PRAGMA table_info(articles)')}
     if 'run_id' not in cols:c.execute('ALTER TABLE articles ADD COLUMN run_id INTEGER')
     context_cols={r[1] for r in c.execute('PRAGMA table_info(topic_context)')}
@@ -173,6 +175,8 @@ def video_text(value):
  runs=value.get('runs')
  if isinstance(runs,list):return ' '.join(x.get('text','').strip() for x in runs if isinstance(x,dict) and isinstance(x.get('text'),str)).strip()
  return ''
+def video_engagement(item):
+ return video_text(item.get('viewCountText')) or video_text(item.get('shortViewCountText'))
 def video_renderers(value):
  if isinstance(value,dict):
   renderer=value.get('videoRenderer')
@@ -190,7 +194,12 @@ def parse_youtube_search(content,topic):
   if not re.fullmatch(r'[A-Za-z0-9_-]{11}',video_id) or video_id in seen or not headline or not relevant(headline,topic):continue
   channel=video_text(item.get('ownerText')) or video_text(item.get('shortBylineText')) or video_text(item.get('longBylineText')) or 'YouTube'
   published=video_text(item.get('publishedTimeText')) or ''
-  seen.add(video_id);found.append({'video_id':video_id,'url':f'https://www.youtube.com/watch?v={video_id}','title':headline,'channel':channel,'published':published,'topic':topic})
+  description=video_text(item.get('descriptionSnippet'))
+  if not description:
+   metadata=item.get('detailedMetadataSnippets',[])
+   if isinstance(metadata,list):
+    description=' '.join(video_text(value.get('snippetText')) for value in metadata if isinstance(value,dict)).strip()
+  seen.add(video_id);found.append({'video_id':video_id,'url':f'https://www.youtube.com/watch?v={video_id}','title':headline,'channel':channel,'published':published,'description':description,'engagement':video_engagement(item),'topic':topic})
   if len(found)==8:break
  return found
 def fetch_youtube_videos(topic):
@@ -347,6 +356,57 @@ def fetch_public_opinion_rss(topic,start='',end=''):
   output.append(item);seen.add(url)
  if not output and errors:return [],'Reddit/Quora RSS unavailable.'
  return output,None
+def fetch_indexed_public_opinion(topic,start='',end=''):
+ start_dt,end_dt=discussion_bounds(start,end)
+ date_filter=f' after:{start_dt.date().isoformat()} before:{(end_dt.date()+timedelta(days=1)).isoformat()}'
+ found=[];seen=set();errors=[]
+ targets=(('instagram','instagram.com'),('reddit','reddit.com'),('quora','quora.com'))
+ variants=topic_variants(topic)
+ phrase=' OR '.join(f'"{variant}"' for variant in variants)
+ if len(variants)>1:phrase=f'({phrase})'
+ def search(source,site):
+  try:
+   response=requests.get('https://html.duckduckgo.com/html/',params={'q':f'{phrase} site:{site}{date_filter}'},headers={'User-Agent':'Mozilla/5.0 (compatible; NarrativeGap/1.0)'},timeout=4.0)
+   response.raise_for_status()
+   return source,site,response.text,None
+  except requests.RequestException as exc:
+   return source,site,'',exc
+ with ThreadPoolExecutor(max_workers=len(targets)) as executor:
+  responses=list(executor.map(lambda target:search(*target),targets))
+ for source,site,content,error in responses:
+  if error:
+   errors.append(error)
+   logger.info('Indexed %s opinion search unavailable for %r: %s',source,topic,error)
+   continue
+  for result in BeautifulSoup(content,'html.parser').select('.result'):
+   link=result.select_one('a.result__a')
+   snippet_node=result.select_one('.result__snippet')
+   headline=title(link.get_text(' ',strip=True) if link else '')
+   snippet=title(snippet_node.get_text(' ',strip=True) if snippet_node else '')
+   href=link.get('href','') if link else ''
+   parsed=urlparse(href)
+   if parsed.hostname and 'duckduckgo.com' in parsed.hostname.lower():
+    href=parse_qs(parsed.query).get('uddg',[''])[0]
+   parsed=urlparse(href)
+   host=(parsed.hostname or '').lower()
+   if not headline or parsed.scheme!='https' or not (host==site or host.endswith('.'+site)):continue
+   if not relevant(f'{headline} {snippet}',topic):continue
+   if not is_big_boss_topic(topic) and not exact_topic_phrase(f'{headline} {snippet}',topic):continue
+   if href in seen:continue
+   engagement_match=re.search(r'\b\d[\d,.]*\s*(?:likes?|comments?|views?)\b',snippet,re.I)
+   found.append({'source':source,'url':clean_url(href),'title':headline,'snippet':snippet[:500],'engagement':engagement_match.group(0) if engagement_match else ''})
+   seen.add(href)
+   if len(found)>=24:break
+ return found,('Indexed public-opinion search unavailable.' if not found and errors else None)
+def youtube_discussions(videos,topic):
+ items=[]
+ for video in videos:
+  if not isinstance(video,dict):continue
+  headline=title(video.get('title',''))
+  snippet=title(video.get('description',''))
+  if not headline or not relevant(f'{headline} {snippet}',topic):continue
+  items.append({'source':'youtube','url':video.get('url',''),'title':headline,'snippet':snippet[:500] or headline,'published':'','engagement':video.get('engagement','')})
+ return items
 def discussion_bounds(start,end):
  start_dt,end_dt=bounds(start,end)
  if end and re.fullmatch(r'\d{4}-\d{2}-\d{2}',end.strip()):
@@ -400,10 +460,10 @@ def store_discussions(results,topic,run_id,connection=None):
  for item in results:
   if not isinstance(item,dict):continue
   source=item.get('source','');url=item.get('url','');headline=title(item.get('title',''));snippet=title(item.get('snippet',''))
-  if source not in {'reddit','quora','hackernews'} or not headline or not relevant(f'{headline} {snippet}',topic):continue
+  if source not in {'reddit','quora','hackernews','instagram','youtube'} or not headline or not relevant(f'{headline} {snippet}',topic):continue
   parsed=urlparse(url);host=(parsed.hostname or '').lower()
-  if source in {'reddit','quora'}:
-   platform='reddit.com' if source=='reddit' else 'quora.com'
+  if source in {'reddit','quora','instagram','youtube'}:
+   platform={'reddit':'reddit.com','quora':'quora.com','instagram':'instagram.com','youtube':'youtube.com'}[source]
    if parsed.scheme!='https' or not (host==platform or host.endswith('.'+platform)):continue
   if source=='hackernews':
    match=re.search(r'[?&]id=(\d+)',url)
@@ -413,9 +473,9 @@ def store_discussions(results,topic,run_id,connection=None):
   seen.add(url);score=analyzer.polarity_scores(f'{headline} {snippet}')['compound']
   try:points=int(item.get('points') or 0) if source=='hackernews' else None
   except (TypeError,ValueError):points=0
-  unique.append((source,url,headline,item.get('subreddit') or '',item.get('author') or '',points,snippet[:500],item.get('published') or '',topic,fetched,run_id,score,tone_label(score)))
+  unique.append((source,url,headline,item.get('subreddit') or '',item.get('author') or '',points,snippet[:500],item.get('published') or '',topic,fetched,run_id,score,tone_label(score),item.get('engagement') or ''))
  if not unique:return 0
- c=connection or conn();c.executemany('INSERT INTO discussions(source,url,title,subreddit,author,points,snippet,published,topic,fetched,run_id,compound,tone) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(run_id,source,url) DO UPDATE SET title=excluded.title,subreddit=excluded.subreddit,author=excluded.author,points=excluded.points,snippet=excluded.snippet,published=excluded.published,topic=excluded.topic,fetched=excluded.fetched,compound=excluded.compound,tone=excluded.tone',unique)
+ c=connection or conn();c.executemany('INSERT INTO discussions(source,url,title,subreddit,author,points,snippet,published,topic,fetched,run_id,compound,tone,engagement) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(run_id,source,url) DO UPDATE SET title=excluded.title,subreddit=excluded.subreddit,author=excluded.author,points=excluded.points,snippet=excluded.snippet,published=excluded.published,topic=excluded.topic,fetched=excluded.fetched,compound=excluded.compound,tone=excluded.tone,engagement=excluded.engagement',unique)
  if connection is None:c.commit();c.close()
  return len(unique)
 def discussion_records(topic='',run_id=None,limit=500):
@@ -423,7 +483,7 @@ def discussion_records(topic='',run_id=None,limit=500):
  clauses=[];values=[]
  if topic:clauses.append('topic=?');values.append(topic)
  if run_id:clauses.append('run_id=?');values.append(run_id)
- c=conn();return [dict(x) for x in c.execute('SELECT source,url,title,subreddit,author,points,snippet,published,topic,run_id,compound,tone FROM discussions WHERE '+' AND '.join(clauses)+' ORDER BY COALESCE(published,fetched) DESC,id DESC LIMIT ?',values+[min(max(limit,1),5000)])]
+ c=conn();return [dict(x) for x in c.execute('SELECT source,url,title,subreddit,author,points,snippet,published,topic,run_id,compound,tone,engagement FROM discussions WHERE '+' AND '.join(clauses)+' ORDER BY COALESCE(published,fetched) DESC,id DESC LIMIT ?',values+[min(max(limit,1),5000)])]
 @app.get('/api/discussions')
 def api_discussions(topic:str='',run_id:int|None=None,limit:int=500):
  items=discussion_records(topic,run_id,limit)
@@ -484,6 +544,7 @@ def fetch(body:dict):
  gdelt_future=fetch_executor.submit(gdelt,topic,domains,start,end,maxrecords)
  youtube_future=fetch_executor.submit(fetch_youtube_videos,topic)
  public_future=fetch_executor.submit(fetch_public_opinion_rss,topic,start or s.isoformat(),end or e.isoformat())
+ indexed_future=fetch_executor.submit(fetch_indexed_public_opinion,topic,start or s.isoformat(),end or e.isoformat())
  hn_future=fetch_executor.submit(fetch_hn_discussions,topic,start or s.isoformat(),end or e.isoformat())
  rss_futures=[fetch_executor.submit(rss,topic,[target],rss_start,rss_end) for target in (domains or [''])]
  extra=[]
@@ -498,6 +559,7 @@ def fetch(body:dict):
  if extra:source+=' + google-news-rss'
  video_results,video_error=result_or_error(youtube_future,'YouTube',lambda exc:([],'YouTube search unavailable.'))
  public_results,discussion_error=result_or_error(public_future,'Reddit/Quora',lambda exc:([],'Reddit/Quora RSS unavailable.'))
+ indexed_results,indexed_error=result_or_error(indexed_future,'Indexed public opinion',lambda exc:([],'Indexed public-opinion search unavailable.'))
  hn_results,hn_error=result_or_error(hn_future,'Hacker News',lambda exc:([],'Hacker News search unavailable.'))
  if extra and not gdelt_future.done():
   source='gdelt pending + google-news-rss'
@@ -508,12 +570,12 @@ def fetch(body:dict):
   source=gdelt_source+(' + google-news-rss' if extra else '')
   for row in extra:
    if row[0] not in existing_urls:existing_urls.add(row[0]);rows.append(row)
- discussion_error=' '.join(error for error in (discussion_error,hn_error) if error) or None
+ discussion_error=' '.join(error for error in (discussion_error,indexed_error,hn_error) if error) or None
  c=conn()
  try:
   run,kept,new=store(rows,topic,domains,start,end,source,c)
   video_count=store_videos(video_results,topic,run,c)
-  discussion_count=store_discussions(public_results+hn_results,topic,run,c)
+  discussion_count=store_discussions(public_results+indexed_results+hn_results+youtube_discussions(video_results,topic),topic,run,c)
   c.execute('UPDATE runs SET fetched=? WHERE id=?',(datetime.now(timezone.utc).isoformat(),run))
   c.commit()
  except Exception:
@@ -608,6 +670,17 @@ def rank_wikipedia_candidates(topic,candidates,headlines):
    if candidate_words & {'film','hong','kong','martial','bruce','lee'}:score-=12
   ranked.append({'title':candidate_title,'snippet':snippet,'score':score,'position':position})
  return sorted(ranked,key=lambda item:(-item['score'],item['position']))
+def context_disambiguation(topic,ranked,selected,headlines):
+ distinct={item['title'] for item in ranked if item.get('title')}
+ short_query=len(topic.strip())<=12 or len(core_terms(topic))<=2
+ if not short_query or len(distinct)<2:return ''
+ if ranked and selected.get('title')!=ranked[0].get('title'):
+  return f'Several distinct entities match “{topic}”. You selected {selected["title"]}; use “Did you mean” to switch again.'
+ if headlines:
+  rationale='because its terms best match the retrieved headline context'
+ else:
+  rationale="as Wikipedia's closest match for this query"
+ return f'Several distinct entities match “{topic}”. Showing {selected["title"]} {rationale}; use “Did you mean” to switch.'
 def wikipedia_context(topic,headlines,run_id=None,candidate=''):
  c=conn();cached=c.execute('SELECT title,description,extract,thumbnail,source_url,run_id,alternatives FROM topic_context WHERE topic=?',(topic,)).fetchone()
  cached_for_run=cached is not None and cached['run_id']==run_id
@@ -616,7 +689,7 @@ def wikipedia_context(topic,headlines,run_id=None,candidate=''):
   try:cached_candidates=json.loads(cached['alternatives'] or '[]')
   except (TypeError,ValueError):cached_candidates=[]
   if not candidate or candidate==cached['title']:
-   return {'title':cached['title'],'description':cached['description'],'extract':cached['extract'],'thumbnail':cached['thumbnail'],'source_url':cached['source_url'],'alternatives':[item['title'] for item in cached_candidates if isinstance(item,dict) and item.get('title')!=cached['title']][:3]}
+   return {'title':cached['title'],'description':cached['description'],'extract':cached['extract'],'thumbnail':cached['thumbnail'],'source_url':cached['source_url'],'alternatives':[item['title'] for item in cached_candidates if isinstance(item,dict) and item.get('title')!=cached['title']][:3],'disambiguation_note':context_disambiguation(topic,cached_candidates,next((item for item in cached_candidates if item.get('title')==cached['title']),{'title':cached['title']}),headlines)}
  headers={'User-Agent':'NarrativeGap/1.0 (topic background; educational project)'}
  if cached_for_run and candidate:
   ranked=[item for item in cached_candidates if isinstance(item,dict)]
@@ -661,6 +734,7 @@ def wikipedia_context(topic,headlines,run_id=None,candidate=''):
   summary_values={'title':canonical,'description':description,'extract':extract,'thumbnail':thumbnail,'source_url':source_url}
  c.execute('INSERT INTO topic_context(topic,title,description,extract,thumbnail,source_url,fetched,run_id,alternatives) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(topic) DO UPDATE SET title=excluded.title,description=excluded.description,extract=excluded.extract,thumbnail=excluded.thumbnail,source_url=excluded.source_url,fetched=excluded.fetched,run_id=excluded.run_id,alternatives=excluded.alternatives',(topic,canonical,summary_values['description'],summary_values['extract'],summary_values['thumbnail'],summary_values['source_url'],datetime.now(timezone.utc).isoformat(),run_id,json.dumps(cached_candidates,ensure_ascii=False)));c.commit()
  summary_values['alternatives']=[item['title'] for item in cached_candidates if item['title']!=canonical][:3]
+ summary_values['disambiguation_note']=context_disambiguation(topic,cached_candidates,selected,headlines)
  return summary_values
 def coverage_snapshot(topic,run_id=None):
  articles=rows(topic,run_id=run_id);counts=Counter();phrases=Counter()

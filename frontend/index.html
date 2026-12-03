@@ -140,6 +140,8 @@ a{color:var(--g);text-decoration:none}
 .context-snapshot strong{color:var(--t)}
 .context-link{align-self:flex-start;font-size:12px;font-weight:700}
 .context-alternatives{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--muted);font-size:11px}
+.context-disambiguation{margin:0;padding:10px 12px;border-left:3px solid var(--v);background:var(--subtle);color:var(--body);font-size:12px;line-height:1.55}
+.context-alternatives.prominent{padding:10px 12px;border:1px solid var(--accent-border);background:var(--accent-soft);color:var(--accent-text);font-weight:700}
 .context-alternative{padding:5px 8px;border-radius:999px;background:var(--subtle);color:var(--body);font-size:10px}
 .context-alternative:hover{border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent-text)}
 .context-placeholder{color:var(--muted);font-size:12px}
@@ -148,6 +150,23 @@ a{color:var(--g);text-decoration:none}
 .tone-side span{display:block;color:var(--muted);font:10px 'JetBrains Mono';letter-spacing:.07em;text-transform:uppercase}
 .tone-side strong{display:block;margin-top:5px;font:700 20px 'JetBrains Mono';font-variant-numeric:tabular-nums}
 .tone-note{margin:9px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
+.narrative-split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.narrative-tone,.framing-side{min-width:0;padding:14px;border:1px solid var(--grid);background:var(--subtle)}
+.narrative-tone span,.framing-side span{display:block;color:var(--muted);font:10px 'JetBrains Mono';letter-spacing:.06em;text-transform:uppercase}
+.narrative-tone strong{display:block;margin-top:8px;font:700 clamp(20px,3vw,30px) 'JetBrains Mono';font-variant-numeric:tabular-nums}
+.narrative-takeaway{margin:12px 0 0;color:var(--body);line-height:1.6}
+.framing-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.framing-side h4{margin:9px 0 6px;font-size:15px;line-height:1.5}
+.framing-side p{margin:0;color:var(--muted);font:10px 'JetBrains Mono'}
+.loaded-word{background:var(--negative-bg);color:var(--negative-text);font-weight:800}
+.table-pagination{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px;color:var(--muted);font:11px 'JetBrains Mono'}
+.table-pagination button{padding:6px 9px;background:var(--subtle);font-size:11px}
+.table-pagination button:disabled{opacity:.45;cursor:not-allowed}
+.quick-topics{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 10px;color:var(--muted);font:10px 'JetBrains Mono';letter-spacing:.05em;text-transform:uppercase}
+.quick-topic{padding:6px 10px;border-radius:999px;background:var(--subtle);font-size:11px}
+.quick-topic:hover{border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent-text)}
+.discussion-engagement{padding:3px 7px;border:1px solid var(--grid);color:var(--muted)}
+.discussion-sentiment{padding:3px 7px}
 .discourse-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px;margin-top:12px}
 .discussion-card{display:flex;min-width:0;flex-direction:column;gap:8px;padding:13px;border:1px solid var(--l);border-radius:12px;background:var(--p);color:var(--t);text-decoration:none;transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .4s cubic-bezier(.16,1,.3,1),box-shadow .4s cubic-bezier(.16,1,.3,1)}
 .discussion-card:hover{transform:translateY(-3px);border-color:var(--g);box-shadow:var(--shadow-hover);color:var(--t)}
@@ -189,7 +208,7 @@ a{color:var(--g);text-decoration:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:1000px){main{padding:24px}.bar{align-items:flex-end}.date-presets{flex-wrap:wrap}}
 @media(max-width:900px){.header-inner{padding:12px 18px 0}.brand-row{align-items:flex-start;gap:12px}.brand{font-size:24px}.brand-meta{font-size:9px}.header-actions{gap:6px}.theme-toggle{margin:0;padding:8px 10px;font-size:11px}#nav{margin-top:10px;gap:3px}#nav [role=tab]{padding:8px 10px;font-size:11px}main{width:100%;padding:20px 18px 40px}.s3,.s4,.s6,.s8{grid-column:span 12}.overview-grid .bento,.overview-grid .chart,.overview-grid .recent{grid-column:span 12;grid-row:auto}.outlet-picker{width:100%;max-width:none}.outlet-options{grid-template-columns:1fr}}
-@media(max-width:540px){.context-layout{grid-template-columns:1fr}.context-thumbnail{width:100%;max-height:180px}.tone-comparison{grid-template-columns:1fr}}
+@media(max-width:540px){.context-layout{grid-template-columns:1fr}.context-thumbnail{width:100%;max-height:180px}.tone-comparison,.framing-comparison{grid-template-columns:1fr}.narrative-split{grid-template-columns:1fr}}
 @media(max-width:540px){.header-inner{padding-inline:12px}.brand-row{align-items:center}.brand{font-size:22px}.brand-meta{gap:5px}.header-actions{gap:4px}.theme-toggle{padding:7px 8px;font-size:10px}main{padding-inline:12px}}
 :root{color-scheme:light;--bg:#F6F6F3;--p:#FFFFFF;--l:rgba(11,11,12,.16);--t:#0B0B0C;--m:#55565B;--g:#0026FF;--v:#FF2400;--c:#FFB800;--r:#FF2400;--green:#007C50;--green-soft:#E0F2E9;--line:rgba(11,11,12,.24);--muted:#626268;--body:#28282C;--control:#FFFFFF;--subtle:#F0F0ED;--accent-soft:#E7ECFF;--accent-border:#0026FF;--accent-text:#0026FF;--negative-text:#C91D08;--negative-bg:#FFF0EC;--negative-border:#FF2400;--youtube-bg:#FFECE8;--youtube-text:#C91D08;--shadow:none;--shadow-hover:none;--page-background:none;--ink:#0B0B0C;--grid:rgba(11,11,12,.16);--paper:#F6F6F3;--blue:#0026FF;--red:#FF2400;--gold:#FFB800;--emerald:#007C50}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0A0A0B;--p:#101012;--l:rgba(246,246,243,.18);--t:#F6F6F3;--m:#B7B7B4;--g:#2948FF;--v:#FF3B1F;--c:#FFB800;--r:#FF3B1F;--green:#44C58A;--green-soft:#102A20;--line:rgba(246,246,243,.2);--muted:#B7B7B4;--body:#E4E4DF;--control:#101012;--subtle:#171719;--accent-soft:#111C4B;--accent-border:#2948FF;--accent-text:#BFC9FF;--negative-text:#FF927E;--negative-bg:#35100B;--negative-border:#FF3B1F;--youtube-bg:#35100B;--youtube-text:#FF927E;--shadow:none;--shadow-hover:none;--page-background:none;--ink:#F6F6F3;--grid:rgba(246,246,243,.18);--paper:#0A0A0B;--blue:#2948FF;--red:#FF3B1F;--gold:#FFB800;--emerald:#44C58A}
@@ -301,6 +320,10 @@ a:hover{color:var(--red)}
 .recent>h3::before{display:block;margin:0 0 8px;color:var(--blue);content:"01 —— PRESS"}
 .public-discussions .discussion-heading h3::before{display:block;margin:0 0 8px;color:var(--emerald);content:"03 —— PUBLIC DISCOURSE"}
 .discussion-source,.youtube-badge{border:1px solid var(--ink);background:var(--red);color:#fff;font:9px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.discussion-sentiment,.discussion-engagement{border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:9px 'JetBrains Mono',monospace;text-transform:uppercase}
+.discussion-sentiment.pos{background:var(--green-soft);color:var(--green)}
+.discussion-sentiment.neg{background:var(--negative-bg);color:var(--negative-text)}
+.discussion-sentiment.neu{background:var(--accent-soft);color:var(--accent-text)}
 .discussion-card:hover,.video-card:hover{border-color:var(--blue);box-shadow:5px 5px 0 var(--grid)}
 .source-filter button{border:1px solid var(--grid);background:transparent;color:var(--ink);font:10px 'JetBrains Mono',monospace;text-transform:uppercase}
 .source-filter button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -366,9 +389,9 @@ a:hover{color:var(--red)}
 </head>
 <body>
 <header class="site-header"><div class="header-inner"><div class="brand-row"><div class="brand-group"><div class="brand">NARRATIVE<b>·</b>GAP</div><span class="author-credit">Built by <strong>Kunwar Aditya Panwar</strong></span></div><div class="header-actions"><button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false"></button></div></div><nav id="nav" role="tablist" aria-label="Primary navigation"></nav></div></header>
-<main><div id="searchControls" class="bar search-controls"><label>Topic<input id="q" placeholder="e.g. delimitation bill"></label><label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label><div class="date-presets" aria-label="Quick timeframe"><button class="date-preset" type="button" data-preset="24h" aria-pressed="false">24h</button><button class="date-preset" type="button" data-preset="7d" aria-pressed="false">7d</button><button class="date-preset" type="button" data-preset="1wk" aria-pressed="false">1wk</button><button class="date-preset" type="button" data-preset="30d" aria-pressed="false">30d</button><button class="date-preset" type="button" data-preset="all" aria-pressed="false">All</button></div><div class="outlet-picker" id="outletPicker"><span class="field-label">Outlets</span><input id="doms" type="hidden" value=""><div class="outlet-picker-control"><div class="selected-outlets" id="selectedOutlets"><span class="outlet-empty">No outlets selected</span></div><button class="outlet-toggle" id="outletToggle" type="button" aria-expanded="false" aria-controls="outletMenu"><span id="outletSummary">Choose outlets</span>⌄</button></div><div class="outlet-menu" id="outletMenu" hidden><div class="outlet-actions"><button class="outlet-action" id="selectIndian" type="button">Select All Indian</button><button class="outlet-action" id="selectGlobal" type="button">Select Global</button><button id="clearOutlets" class="outlet-action" type="button">Clear</button></div><div class="outlet-quick" id="outletQuickChips" aria-label="Quick-toggle outlets"></div><div class="outlet-options" id="outletOptions"></div><div class="custom-domain-row"><input id="customDomain" type="text" placeholder="news.example.com" aria-label="Custom outlet domain"><button id="addCustomDomain" class="outlet-action" type="button">+ Add custom domain</button></div><div id="customFeedback" class="custom-feedback" aria-live="polite"></div></div></div><button class="go" id="go">Retrieve Articles →</button></div><div id="status" class="status"><span class="badge">Ready for a live search</span></div><section id="view"></section></main>
+<main><div id="searchControls" class="bar search-controls"><label>Topic<input id="q" placeholder="e.g. delimitation bill"></label><label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label><div class="date-presets" aria-label="Quick timeframe"><button class="date-preset" type="button" data-preset="24h" aria-pressed="false">24h</button><button class="date-preset" type="button" data-preset="7d" aria-pressed="false">7d</button><button class="date-preset" type="button" data-preset="1wk" aria-pressed="false">1wk</button><button class="date-preset" type="button" data-preset="30d" aria-pressed="false">30d</button><button class="date-preset" type="button" data-preset="all" aria-pressed="false">All</button></div><div class="outlet-picker" id="outletPicker"><span class="field-label">Outlets</span><input id="doms" type="hidden" value=""><div class="outlet-picker-control"><div class="selected-outlets" id="selectedOutlets"><span class="outlet-empty">No outlets selected</span></div><button class="outlet-toggle" id="outletToggle" type="button" aria-expanded="false" aria-controls="outletMenu"><span id="outletSummary">Choose outlets</span>⌄</button></div><div class="outlet-menu" id="outletMenu" hidden><div class="outlet-actions"><button class="outlet-action" id="selectIndian" type="button">Select All Indian</button><button class="outlet-action" id="selectGlobal" type="button">Select Global</button><button id="clearOutlets" class="outlet-action" type="button">Clear</button></div><div class="outlet-quick" id="outletQuickChips" aria-label="Quick-toggle outlets"></div><div class="outlet-options" id="outletOptions"></div><div class="custom-domain-row"><input id="customDomain" type="text" placeholder="news.example.com" aria-label="Custom outlet domain"><button id="addCustomDomain" class="outlet-action" type="button">+ Add custom domain</button></div><div id="customFeedback" class="custom-feedback" aria-live="polite"></div></div></div><button class="go" id="go">Retrieve Articles →</button></div><div class=quick-topics aria-label="Quick search topics">Quick search:<button class=quick-topic type=button data-quick-topic="India Economy">India Economy</button><button class=quick-topic type=button data-quick-topic="AI Regulation">AI Regulation</button><button class=quick-topic type=button data-quick-topic="Cricket">Cricket</button><button class=quick-topic type=button data-quick-topic="Supreme Court">Supreme Court</button><button class=quick-topic type=button data-quick-topic="Climate Policy">Climate Policy</button></div><div id="status" class="status"><span class="badge">Ready for a live search</span></div><section id="view"></section></main>
 <script>
-const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),pages=[['overview','Overview'],['explorer','Coverage Explorer'],['comparison','Media Comparison'],['headlines','Headline Analysis'],['topics','Topic Discovery'],['sentiment','Sentiment & Tone'],['database','Article Database']];let page='overview',run=null,activeTopic='',databaseScope='all',prefetchedContextRequest=null;nav.innerHTML=pages.map(p=>`<a data-p=${p[0]}>${p[1]}</a>`).join('');nav.onclick=e=>{let a=e.target.closest('a');if(a){page=a.dataset.p;render()}};let p=()=>new URLSearchParams({topic:activeTopic,start:from.value,end:to.value,...(run?{run_id:run}:{})});let L={paper_bgcolor:'transparent',plot_bgcolor:'transparent',font:{color:'#a1a1aa'},margin:{l:42,r:10,t:8,b:40},xaxis:{gridcolor:'#ffffff14'},yaxis:{gridcolor:'#ffffff14'},legend:{orientation:'h'}};async function A(u){let r=await fetch(u),j=await r.json();if(!r.ok)throw Error(j.detail);return j}function P(id,d,l={}){Plotly.newPlot(id,d,{...L,...l},{displayModeBar:false,responsive:true})}function H(t,s){return `<h1>${t}</h1><p class=sub>${s}</p>`}function I(a){return `<div class=insight><h2>✦ What this means</h2><ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul></div>`}function tone(x){return x==='Positive'?'pos':x==='Negative'?'neg':'neu'}function T(a){return `<div class=wrap><table><tr><th>Outlet</th><th>Headline</th><th>Tone</th><th>Date</th></tr>${a.map(x=>`<tr><td class=m>${E(x.domain)}</td><td><a href="${E(x.url||'#')}" target=_blank>${E(x.title)}</a></td><td>${x.tone?`<span class="pill ${tone(x.tone)}">${x.tone}</span>`:'—'}</td><td class=m>${(x.seen||'').slice(0,10)}</td></tr>`).join('')}</table></div>`}function DT(a){return `<div class=wrap><table><tr><th>Topic</th><th>Outlet</th><th>Headline</th><th>Date</th></tr>${a.map(x=>`<tr><td class=m>${E(x.topic)}</td><td class=m>${E(x.domain)}</td><td><a href="${E(x.url||'#')}" target=_blank>${E(x.title)}</a></td><td class=m>${(x.seen||'').slice(0,10)}</td></tr>`).join('')}</table></div>`}
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),pages=[['overview','Overview'],['explorer','Coverage Explorer'],['comparison','Media Comparison'],['headlines','Headline Analysis'],['topics','Topic Discovery'],['sentiment','Sentiment & Tone'],['database','Article Database']];let page='overview',run=null,activeTopic='',databaseScope='all',prefetchedContextRequest=null,articlePage=1;nav.innerHTML=pages.map(p=>`<a data-p=${p[0]}>${p[1]}</a>`).join('');nav.onclick=e=>{let a=e.target.closest('a');if(a){page=a.dataset.p;render()}};let p=()=>new URLSearchParams({topic:activeTopic,start:from.value,end:to.value,...(run?{run_id:run}:{})});let L={paper_bgcolor:'transparent',plot_bgcolor:'transparent',font:{color:'#a1a1aa'},margin:{l:42,r:10,t:8,b:40},xaxis:{gridcolor:'#ffffff14'},yaxis:{gridcolor:'#ffffff14'},legend:{orientation:'h'}};async function A(u){let r=await fetch(u),j=await r.json();if(!r.ok)throw Error(j.detail);return j}function P(id,d,l={}){Plotly.newPlot(id,d,{...L,...l},{displayModeBar:false,responsive:true})}function H(t,s){return `<h1>${t}</h1><p class=sub>${s}</p>`}function I(a){return `<div class=insight><h2>✦ What this means</h2><ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul></div>`}function tone(x){return x==='Positive'?'pos':x==='Negative'?'neg':'neu'}function T(a,paginated=false){const pageSize=25,pageCount=Math.max(1,Math.ceil(a.length/pageSize)),current=paginated?Math.min(articlePage,pageCount):1,items=paginated?a.slice((current-1)*pageSize,current*pageSize):a;return `<div class=wrap><table><tr><th>Outlet</th><th>Headline</th><th>Tone</th><th>Date</th></tr>${items.map(x=>`<tr><td class=m>${E(x.domain)}</td><td><a href="${E(x.url||'#')}" target=_blank>${E(x.title)}</a></td><td>${x.tone?`<span class="pill ${tone(x.tone)}">${x.tone}</span>`:'—'}</td><td class=m>${(x.seen||'').slice(0,10)}</td></tr>`).join('')}</table></div>${paginated?`<div class=table-pagination><button type=button data-article-page="${current-1}" ${current<=1?'disabled':''}>Previous</button><span>Page ${current} of ${pageCount}</span><button type=button data-article-page="${current+1}" ${current>=pageCount?'disabled':''}>Next</button></div>`:''}`}function DT(a,paginated=false){const pageSize=25,pageCount=Math.max(1,Math.ceil(a.length/pageSize)),current=paginated?Math.min(articlePage,pageCount):1,items=paginated?a.slice((current-1)*pageSize,current*pageSize):a;return `<div class=wrap><table><tr><th>Topic</th><th>Outlet</th><th>Headline</th><th>Date</th></tr>${items.map(x=>`<tr><td class=m>${E(x.topic)}</td><td class=m>${E(x.domain)}</td><td><a href="${E(x.url||'#')}" target=_blank>${E(x.title)}</a></td><td class=m>${(x.seen||'').slice(0,10)}</td></tr>`).join('')}</table></div>${paginated?`<div class=table-pagination><button type=button data-article-page="${current-1}" ${current<=1?'disabled':''}>Previous</button><span>Page ${current} of ${pageCount}</span><button type=button data-article-page="${current+1}" ${current>=pageCount?'disabled':''}>Next</button></div>`:''}`}
 function youtubeVideoId(value){
  try{
   const url=new URL(value),host=url.hostname.toLowerCase();
@@ -393,8 +416,9 @@ function contextCard(data,pending=false){
  const headline=snapshot.latest_headline?`<div class=context-snapshot><strong>Current coverage snapshot</strong><br>${snapshot.count} retrieved headline${snapshot.count===1?'':'s'} · Latest angle: “${E(snapshot.latest_headline)}”${snapshot.latest_outlet?` — ${E(snapshot.latest_outlet)}`:''}</div>`:`<div class=context-snapshot><strong>Current coverage snapshot</strong><br>No retrieved headlines for this topic yet.</div>`;
  const background=data.available?`<div class="context-layout"><div class=context-copy>${data.description?`<p class=context-description>${E(data.description)}</p>`:''}<p class=context-extract>${E(data.extract)}</p></div>${data.thumbnail?`<img class=context-thumbnail src="${E(data.thumbnail)}" alt="" loading=lazy>`:''}</div>`:`<p class=context-placeholder>${E(data.error||'No Wikipedia background is available for this topic.')}</p>`;
  const alternatives=data.alternatives||[];
- const switcher=alternatives.length?`<div class=context-alternatives><span>Did you mean:</span>${alternatives.map(item=>`<button class=context-alternative type=button data-context-candidate="${E(item)}">${E(item)}</button>`).join('')}</div>`:'';
- return `<section class="card topic-context"><div class=context-heading><div><h2>Topic Synopsis & Background</h2>${data.title?`<p class=chartsub>${E(data.title)}</p>`:''}</div><span class=badge>Context brief</span></div>${background}${terms.length?`<div class=chips>${terms.map(term=>`<span class=chip>${E(term)}</span>`).join('')}</div>`:''}${headline}${switcher}${data.available&&data.source_url?`<a class=context-link href="${E(data.source_url)}" target=_blank rel=noopener>Read Full Background ↗</a>`:''}</section>`;
+ const switcher=alternatives.length?`<div class="context-alternatives prominent"><span>Did you mean:</span>${alternatives.map(item=>`<button class=context-alternative type=button data-context-candidate="${E(item)}">${E(item)}</button>`).join('')}</div>`:'';
+ const disambiguationNote=data.disambiguation_note?`<p class=context-disambiguation>${E(data.disambiguation_note)}</p>`:'';
+ return `<section class="card topic-context"><div class=context-heading><div><h2>Topic Synopsis & Background</h2>${data.title?`<p class=chartsub>${E(data.title)}</p>`:''}</div><span class=badge>Context brief</span></div>${disambiguationNote}${switcher}${background}${terms.length?`<div class=chips>${terms.map(term=>`<span class=chip>${E(term)}</span>`).join('')}</div>`:''}${headline}${data.available&&data.source_url?`<a class=context-link href="${E(data.source_url)}" target=_blank rel=noopener>Read Full Background ↗</a>`:''}</section>`;
 }
 function formatTone(score){return score===null||score===undefined?'—':`${score>0?'+':''}${Number(score).toFixed(3)}`}
 function toneName(score){return score===null||score===undefined?'No sample':score>=.05?'Positive':score<=-.05?'Negative':'Neutral'}
@@ -404,15 +428,41 @@ function sentimentGapCard(data){
  if(gap!==null&&gap!==undefined)takeaway=Math.abs(gap)<.05?'Average surface tone is similar across the two samples.':gap>0?'Public discussion wording is more positive than the retrieved press headlines.':'Public discussion wording is more critical than the retrieved press headlines.';
  return `<section class="card s12"><h3>Press Tone vs. Public Reaction</h3><p class=chartsub>Average VADER compound score; this compares surface wording, not accuracy or bias.</p><div class=tone-comparison><div class=tone-side><span>Press headlines · ${s.press_count||0} items</span><strong>${formatTone(s.press)} <small>${toneName(s.press)}</small></strong></div><div class=tone-side><span>Public discussions · ${s.public_count||0} items</span><strong>${formatTone(s.public)} <small>${toneName(s.public)}</small></strong></div></div><p class=tone-note>${E(takeaway)}${gap!==null&&gap!==undefined?` Gap (public − press): ${formatTone(gap)}.`:''}</p></section>`;
 }
+function sentimentNarrativeCard(data){
+ const scores=data?.scored||[],counts={Positive:0,Neutral:0,Negative:0};
+ scores.forEach(item=>{counts[item.score>=.05?'Positive':item.score<=-.05?'Negative':'Neutral']++});
+ const total=scores.length;
+ const share=value=>total?Math.round(value/total*100):0;
+ const dominant=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+ const takeaway=total?`${dominant[0]==='Positive'?'The dominant media angle is supportive or upbeat.':dominant[0]==='Negative'?'The dominant media angle is critical or cautionary.':'The dominant media angle is largely factual or emotionally restrained.'} This summarizes ${total} retrieved headlines.`:'No retrieved headlines have tone scores yet.';
+ return `<section class="card s12"><h3>Plain-English Narrative Split</h3><p class=chartsub>VADER headline scores translated into the share of the sample.</p><div class=narrative-split><div class=narrative-tone><span>Hype / Supportive</span><strong>${share(counts.Positive)}%</strong></div><div class=narrative-tone><span>Neutral</span><strong>${share(counts.Neutral)}%</strong></div><div class=narrative-tone><span>Critical</span><strong>${share(counts.Negative)}%</strong></div></div><p class=narrative-takeaway>${E(takeaway)}</p></section>`;
+}
+function highlightFraming(value){
+ const loaded=/\b(shocking|slams|blast|crisis|historic|exposed|scandal|massive|stunning|surge|chaos|controversial|dramatic|furious|shame|outrage|breakthrough|devastating|amid|war|fear|brutal|win|crush)\b/gi;
+ const loadedWord=/^(?:shocking|slams|blast|crisis|historic|exposed|scandal|massive|stunning|surge|chaos|controversial|dramatic|furious|shame|outrage|breakthrough|devastating|amid|war|fear|brutal|win|crush)$/i;
+ return String(value||'').split(loaded).map(part=>loadedWord.test(part)?`<strong class=loaded-word>${E(part)}</strong>`:E(part)).join('');
+}
+function headlineSpinComparison(data){
+ const scored=data?.scored||[];
+ if(!scored.length)return `<section class="card s12"><h3>Headline Framing & Spin Comparison</h3><p class=video-empty>No headlines are available to compare yet.</p></section>`;
+ const upbeat=scored.reduce((best,item)=>item.score>best.score?item:best,scored[0]);
+ const negative=scored.filter(item=>item.score<=-.05).sort((a,b)=>a.score-b.score)[0];
+ const neutral=scored.filter(item=>item.score>-.05&&item.score<.05).sort((a,b)=>Math.abs(a.score)-Math.abs(b.score))[0];
+ const other=scored.filter(item=>item!==upbeat).sort((a,b)=>a.score-b.score)[0];
+ const contrast=negative||neutral||other,critical=contrast===upbeat?other:contrast;
+ const side=(label,item)=>`<article class=framing-side><span>${label}</span><h4>${highlightFraming(item.title)}</h4><p>${E(item.domain)} · VADER ${formatTone(item.score)}</p></article>`;
+ return `<section class="card s12"><h3>Headline Framing & Spin Comparison</h3><p class=chartsub>Compare the most upbeat headline with the most critical or emotionally restrained alternative. Highlighted terms are examples of loaded wording, not a bias verdict.</p><div class=framing-comparison>${side('Most positive / sensational',upbeat)}${critical?side(negative?'Most critical':neutral?'Most neutral':'Least positive',critical):'<article class=framing-side><span>Alternative framing</span><p>A second distinct headline is needed for comparison.</p></article>'}</div></section>`;
+}
 function discussionPanel(data,size='s12',id='',extraClass=''){
  const panelId=id?` id="${id}"`:'',items=data?.items||[];
  const cards=items.length?`<div class=discourse-grid>${items.map(item=>{
-  const isReddit=item.source==='reddit',isQuora=item.source==='quora',source=isReddit?`Reddit${item.subreddit?` · ${item.subreddit}`:''}`:isQuora?'Quora':'Hacker News';
-  const meta=[item.author?`by ${item.author}`:'',!isReddit&&Number.isFinite(Number(item.points))?`${item.points} points`:'',item.published?(item.published.slice(0,10)||''):''].filter(Boolean).map(value=>`<span>${E(value)}</span>`).join('');
-  return `<a class=discussion-card href="${E(item.url)}" target=_blank rel=noopener><div class=discussion-meta><span class=discussion-source>${E(source)}</span>${meta}</div><h4>${E(item.title)}</h4>${item.snippet?`<p class=discussion-snippet>${E(item.snippet)}</p>`:''}</a>`;
+  const isReddit=item.source==='reddit',sourceNames={reddit:`REDDIT${item.subreddit?` · ${item.subreddit}`:''}`,quora:'QUORA',instagram:'INSTAGRAM',youtube:'YOUTUBE',hackernews:'HACKER NEWS'};
+  const engagement=item.engagement||(Number.isFinite(Number(item.points))&&item.points!==null?`${item.points} points`:'Engagement not indexed');
+  const meta=[item.author?`by ${item.author}`:'',item.published?(item.published.slice(0,10)||''):''].filter(Boolean).map(value=>`<span>${E(value)}</span>`).join('');
+  return `<a class=discussion-card href="${E(item.url)}" target=_blank rel=noopener><div class=discussion-meta><span class=discussion-source>${E(sourceNames[item.source]||item.source)}</span><span class="discussion-sentiment ${tone(item.tone)}">${E(item.tone||'Unscored')}</span><span class=discussion-engagement>${E(engagement)}</span>${meta}</div><h4>${E(item.title)}</h4>${item.snippet?`<p class=discussion-snippet>${E(item.snippet)}</p>`:''}</a>`;
  }).join('')}</div>`:'<p class=video-empty>No relevant public discussion threads are stored for this search yet.</p>';
  const error=data?.error?`<p class=video-empty>${E(data.error)}</p>`:'';
- return `<section${panelId} class="card ${size} public-discussions ${extraClass}"><div class=discussion-heading><div><h3>Public Discussions</h3><p class=chartsub>Reddit and Quora threads, plus technology-related Hacker News.</p></div><span class=badge>Community reaction</span></div>${error}${cards}</section>`;
+ return `<section${panelId} class="card ${size} public-discussions ${extraClass}"><div class=discussion-heading><div><h3>Public Discussions</h3><p class=chartsub>Indexed Instagram posts, Reddit/Quora threads, YouTube video context, and tech-related Hacker News.</p></div><span class=badge>Community reaction</span></div>${error}${cards}</section>`;
 }
 function loadOverviewExtras(contextRequest,discussionRequest,token){
  const contextElement=$('#topicContext');
@@ -456,7 +506,7 @@ async function render(){
    const discourseQuery=new URLSearchParams({topic:activeTopic,...(run?{run_id:run}:{})});
    let [a,videoItems,discussionData]=await Promise.all([A('/api/articles?'+p()),A('/api/videos?'+discourseQuery),A('/api/discussions?'+discourseQuery)]);
    if(renderToken!==pageRenderToken)return;
-   view.innerHTML=H('Coverage Explorer','Browse article, YouTube video, and public discussion coverage for the active topic.')+`<div id=sourceFilter class=source-filter role=group aria-label="Filter coverage sources"><button type=button data-source=all aria-pressed=true>All Sources</button><button type=button data-source=articles aria-pressed=false>News Articles</button><button type=button data-source=videos aria-pressed=false>YouTube Videos</button><button type=button data-source=discussions aria-pressed=false>Public Discussions</button></div><div class="grid explorer-grid"><section id=explorerArticles class="card s6 source-panel"><h3>News Articles</h3>${a.length?T(a):'<p class=video-empty>No news articles are available for this search.</p>'}</section>${videoPanel(videoItems,'s6','explorerVideos','source-panel')}${discussionPanel(discussionData,'s12','explorerDiscussions','source-panel')}</div>`;
+   view.innerHTML=H('Coverage Explorer','Browse article, YouTube video, and public discussion coverage for the active topic.')+`<div id=sourceFilter class=source-filter role=group aria-label="Filter coverage sources"><button type=button data-source=all aria-pressed=true>All Sources</button><button type=button data-source=articles aria-pressed=false>News Articles</button><button type=button data-source=videos aria-pressed=false>YouTube Videos</button><button type=button data-source=discussions aria-pressed=false>Public Discussions</button></div><div class="grid explorer-grid"><section id=explorerArticles class="card s6 source-panel"><h3>News Articles</h3>${a.length?T(a,true):'<p class=video-empty>No news articles are available for this search.</p>'}</section>${videoPanel(videoItems,'s6','explorerVideos','source-panel')}${discussionPanel(discussionData,'s12','explorerDiscussions','source-panel')}</div>`;
    sourceFilter.onclick=event=>{
     const button=event.target.closest('[data-source]');
     if(!button)return;
@@ -487,27 +537,24 @@ async function render(){
   }else if(page==='sentiment'){
    let [x,discussionData]=await Promise.all([A('/api/sentiment?'+p()),A('/api/discussions?'+new URLSearchParams({topic:activeTopic,...(run?{run_id:run}:{})}))]);
    if(renderToken!==pageRenderToken)return;
-   let d=x.distribution,lab=d.map(a=>a.domain);
-   view.innerHTML=H('Sentiment & Tone','Surface-level headline tone, not bias or accuracy.')+I(['Tone labels make emotional language easier to inspect.','Neutral is common in factual headlines.'])+`<div class=note>VADER measures lexical surface tone only; it does not determine political bias, truth, or editorial quality.</div><div class=grid>${sentimentGapCard(discussionData)}<div class="card s6"><h3>Sentiment by outlet</h3><p class=chartsub>Positive, neutral and negative headline counts.</p><div id=sd style="height:310px"></div></div><div class="card s6"><h3>Tone over time</h3><div id=st style="height:310px"></div></div></div>`;
-   P('sd',['Positive','Neutral','Negative'].map((k,i)=>({x:lab,y:d.map(a=>a[k]||0),name:k,type:'bar',marker:{color:['#a3e635','#38bdf8','#fb7185'][i]}})),{barmode:'stack',xaxis:{...L.xaxis,type:'category'}});
-   P('st',[{x:x.trend.map(a=>a.date),y:x.trend.map(a=>a.compound),type:'scatter',mode:'lines+markers',line:{color:'#a78bfa'}}]);
+   let d=x.distribution.slice(0,10),lab=d.map(a=>a.domain);
+   view.innerHTML=H('Sentiment & Tone','Surface-level headline tone, not bias or accuracy.')+I(['Tone labels make emotional language easier to inspect.','Compare the overall narrative split with the words used in individual headlines.'])+`<div class=note>VADER measures lexical surface tone only; it does not determine political bias, truth, or editorial quality.</div><div class=grid>${sentimentGapCard(discussionData)}${sentimentNarrativeCard(x)}<div class="card s12"><h3>Sentiment by Outlet</h3><p class=chartsub>Positive, neutral and negative headline counts · showing the 10 outlets with the most retrieved headlines.</p><div id=sd style="height:360px"></div></div>${headlineSpinComparison(x)}</div>`;
+   P('sd',['Positive','Neutral','Negative'].map((k,i)=>({x:lab,y:d.map(a=>a[k]||0),name:k,type:'bar',marker:{color:['#a3e635','#38bdf8','#fb7185'][i]}})),{barmode:'stack',margin:{l:42,r:12,t:8,b:120},xaxis:{...L.xaxis,type:'category',tickangle:-45,automargin:true}});
   }else{
    let x=await A('/api/runs');
    if(renderToken!==pageRenderToken)return;
    let a=databaseScope==='active'?(activeTopic?await A('/api/articles?'+new URLSearchParams({topic:activeTopic,limit:5000})):[]):await A('/api/articles?limit=5000');
    if(renderToken!==pageRenderToken)return;
-   view.innerHTML=H('Article Database','Browse all stored topics here; analytical tabs stay scoped to the active search.')+`<div class=bar><label>Article scope<select id=storedScope><option value=all${databaseScope==='all'?' selected':''}>All Stored Topics</option><option value=active${databaseScope==='active'?' selected':''}>Active Topic Only</option></select></label><span class=badge>${a.length} articles</span></div><div class=card><h3>Stored articles</h3>${DT(a)}</div><div class=card><h3>Saved retrieval runs</h3>${T(x.map(r=>({domain:r.source,title:r.topic,seen:r.fetched,tone:''})))}</div>`;
+   view.innerHTML=H('Article Database','Browse all stored topics here; analytical tabs stay scoped to the active search.')+`<div class=bar><label>Article scope<select id=storedScope><option value=all${databaseScope==='all'?' selected':''}>All Stored Topics</option><option value=active${databaseScope==='active'?' selected':''}>Active Topic Only</option></select></label><span class=badge>${a.length} articles</span></div><div class=card><h3>Stored articles</h3>${DT(a,true)}</div><div class=card><h3>Saved retrieval runs</h3>${T(x.map(r=>({domain:r.source,title:r.topic,seen:r.fetched,tone:''})))}</div>`;
    storedScope.onchange=e=>{databaseScope=e.target.value;render()};
   }
  }catch(e){if(renderToken!==pageRenderToken)return;view.innerHTML=`<div class="card state">${E(e.message)}</div>`}
 }
 async function submitSearch(forceRefresh=false){
  const topic=q.value.trim().replace(/^"(.*)"$/,'$1');
- if(topic.length<3)return;
- go.disabled=true;activeTopic=topic;run=null;page='overview';
- const started=performance.now();
- const updateTimer=()=>{$('#status').innerHTML=`<span class=badge>CHECKING LIVE FEEDS... ${((performance.now()-started)/1000).toFixed(1)}s</span>`};
- updateTimer();const timer=setInterval(updateTimer,100);
+ if(topic.length<3||go.disabled)return;
+ go.disabled=true;activeTopic=topic;run=null;page='overview';articlePage=1;prefetchedContextRequest=null;
+ $('#status').innerHTML='<span class=badge>Fetching press coverage &amp; public reaction...</span>';
  prefetchedContextRequest=A('/api/context?'+new URLSearchParams({q:topic})).catch(()=>({error:'Topic background could not be loaded.'}));
  render();
  try{
@@ -520,9 +567,10 @@ async function submitSearch(forceRefresh=false){
   $('#status').innerHTML=`<span class="badge live" ${warnings?`title="${E(warnings)}"`:''}>● ${result.cached?'Cached':'Active'} topic: ${E(activeTopic)} · ${result.kept} relevant articles · ${result.discussions||0} public discussions</span>${refresh}`;
   page='overview';render();
  }catch(error){$('#status').innerHTML='<span class="badge neg">Retrieval unavailable. Please retry.</span>'}
- finally{clearInterval(timer);go.disabled=false}
+ finally{go.disabled=false}
 }
 go.onclick=()=>submitSearch(false);
+document.querySelector('.quick-topics').addEventListener('click',event=>{const button=event.target.closest('[data-quick-topic]');if(!button)return;q.value=button.dataset.quickTopic;submitSearch(false)});
 $('#status').addEventListener('click',event=>{if(event.target.closest('#refreshLive'))submitSearch(true)});
 const datePresetButtons=[...document.querySelectorAll('.date-preset')];
 const dateValue=date=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
@@ -803,14 +851,15 @@ q.addEventListener('input',()=>{
 });
 q.addEventListener('keydown',event=>{
  if(event.key==='Escape'){hideSuggestions();return}
+ if(event.key==='Enter'){event.preventDefault();hideSuggestions();submitSearch(false);return}
  if(suggestMenu.hidden||!suggestionValues.length)return;
  if(event.key==='ArrowDown'){event.preventDefault();activeSuggestion=(activeSuggestion+1)%suggestionValues.length;updateSuggestionSelection()}
  else if(event.key==='ArrowUp'){event.preventDefault();activeSuggestion=activeSuggestion<=0?suggestionValues.length-1:activeSuggestion-1;updateSuggestionSelection()}
- else if(event.key==='Enter'){event.preventDefault();chooseSuggestion(activeSuggestion<0?0:activeSuggestion)}
 });
 suggestMenu.addEventListener('click',event=>{
  const option=event.target.closest('.suggestion-option');
  if(option)chooseSuggestion(Number(option.dataset.index));
 });
 document.addEventListener('click',event=>{if(!topicField.contains(event.target))hideSuggestions()});
+document.addEventListener('click',event=>{const button=event.target.closest('[data-article-page]');if(!button||button.disabled)return;articlePage=Number(button.dataset.articlePage);render()});
 render();</script></body></html>

@@ -78,7 +78,8 @@ class VideoAndSuggestionTests(unittest.TestCase):
                     with patch.object(main, 'rss', return_value=[]):
                         with patch.object(main, 'fetch_youtube_videos', return_value=([video], None)):
                             with patch.object(main, 'fetch_discussions', return_value=([], None)):
-                                result = main.fetch({'query': 'delimitation bill'})
+                                with patch.object(main, 'fetch_indexed_public_opinion', return_value=([], None)):
+                                    result = main.fetch({'query': 'delimitation bill'})
 
                 records = main.api_videos('delimitation bill', result['run_id'])
 

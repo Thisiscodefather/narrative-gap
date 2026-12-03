@@ -216,6 +216,72 @@ class ContextAndDiscussionTests(unittest.TestCase):
         self.assertNotIn('after:', get.call_args.kwargs['params']['q'])
         self.assertEqual(get.call_args.kwargs['params']['hl'],'en-IN')
 
+    def test_indexed_opinion_search_collects_instagram_snippets(self):
+        response = SimpleNamespace(
+            text="""<div class="result">
+              <a class="result__a" href="https://www.instagram.com/reel/example/">Gullu fans react to latest reels</a>
+              <a class="result__snippet">Public discussion around Gullu has 120 comments.</a>
+            </div>""",
+            raise_for_status=Mock(),
+        )
+
+        with patch.object(main.requests, 'get', return_value=response) as get:
+            items, error = main.fetch_indexed_public_opinion('gullu')
+
+        self.assertIsNone(error)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]['source'], 'instagram')
+        self.assertEqual(items[0]['engagement'], '120 comments')
+        self.assertEqual(get.call_count, 3)
+        self.assertIn('site:instagram.com',get.call_args_list[0].kwargs['params']['q'])
+        self.assertIn('120 comments',items[0]['snippet'])
+
+    def test_short_query_context_explains_which_entity_was_selected(self):
+        ranked = [
+            {'title': 'Bigg Boss 20', 'snippet': 'Indian reality television season', 'score': 15},
+            {'title': 'Gullu (film)', 'snippet': 'Indian comedy film', 'score': 3},
+        ]
+
+        note = main.context_disambiguation(
+            'gullu', ranked, ranked[0], ['Bigg Boss 20 housemates discuss the new season']
+        )
+
+        self.assertIn('Several distinct entities match', note)
+        self.assertIn('Bigg Boss 20', note)
+        self.assertIn('retrieved headline context', note)
+        switched_note = main.context_disambiguation('gullu', ranked, ranked[1], ['Bigg Boss 20 housemates discuss the new season'])
+        self.assertIn('You selected Gullu (film)', switched_note)
+        self.assertNotIn('best match', switched_note)
+
+    def test_instagram_and_youtube_public_opinions_are_stored(self):
+        items = [
+            {
+                'source': 'instagram',
+                'url': 'https://www.instagram.com/reel/example/',
+                'title': 'Gullu fans react to latest reels',
+                'snippet': 'Public opinion on Gullu.',
+                'engagement': '120 comments',
+            },
+            {
+                'source': 'youtube',
+                'url': 'https://www.youtube.com/watch?v=abcdefghijk',
+                'title': 'Gullu discussion and reaction',
+                'snippet': 'A video about Gullu.',
+            },
+        ]
+
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(main, 'DB', Path(directory) / 'test.db'):
+                run_id, _, _ = main.store([], 'gullu', [], '', '', 'test')
+                count = main.store_discussions(items, 'gullu', run_id)
+                result = main.api_discussions('gullu', run_id)
+
+        self.assertEqual(count, 2)
+        self.assertEqual({item['source'] for item in result['items']}, {'instagram', 'youtube'})
+        instagram = next(item for item in result['items'] if item['source'] == 'instagram')
+        self.assertEqual(instagram['engagement'], '120 comments')
+        self.assertIn(instagram['tone'], {'Positive', 'Neutral', 'Negative'})
+
     def test_big_boss_aliases_are_queried_separately_for_google_rss(self):
         empty = SimpleNamespace(content=b'<rss><channel /></rss>', raise_for_status=Mock())
         matching = SimpleNamespace(

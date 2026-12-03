@@ -57,7 +57,7 @@ class FetchLatencyTests(unittest.TestCase):
         self.assertEqual(result['discussions'], 1)
 
     def test_external_fetchers_start_concurrently_and_store_as_one_run(self):
-        barrier = threading.Barrier(5)
+        barrier = threading.Barrier(6)
         started = set()
         lock = threading.Lock()
 
@@ -74,6 +74,7 @@ class FetchLatencyTests(unittest.TestCase):
                     patch.object(main, 'rss', side_effect=lambda *args: wait_for_peers('rss', [])),
                     patch.object(main, 'fetch_youtube_videos', side_effect=lambda *args: wait_for_peers('youtube', ([], None))),
                     patch.object(main, 'fetch_public_opinion_rss', side_effect=lambda *args: wait_for_peers('public', ([], None))),
+                    patch.object(main, 'fetch_indexed_public_opinion', side_effect=lambda *args: wait_for_peers('indexed', ([], None))),
                     patch.object(main, 'fetch_hn_discussions', side_effect=lambda *args: wait_for_peers('hn', ([], None))),
                 ):
                     result = main.fetch({
@@ -90,7 +91,7 @@ class FetchLatencyTests(unittest.TestCase):
                 finally:
                     c.close()
 
-        self.assertEqual(started, {'gdelt', 'rss', 'youtube', 'public', 'hn'})
+        self.assertEqual(started, {'gdelt', 'rss', 'youtube', 'public', 'indexed', 'hn'})
         self.assertEqual(tuple(persisted), ('delimitation bill', 0))
         self.assertEqual(journal_mode.lower(), 'wal')
 
